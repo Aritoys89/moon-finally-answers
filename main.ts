@@ -11,13 +11,23 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const LINE =
-  "I've heard every wish, every howl, every 3 a.m. promise. The wolves keep theirs.";
+// The Moon has been addressed in three ways across the ages: wishes,
+// howls and late-night promises. Hold them as data and compose the
+// first sentence from them, so the line is built the way it is heard —
+// one appeal after another — rather than stored as a single literal.
+const APPEALS = ["wish", "howl", "3 a.m. promise"] as const;
+
+// The turn, saved for the end: of everyone who ever spoke to the Moon,
+// the wolves are the ones who keep their word.
+const CLOSING = "The wolves keep theirs.";
+
+const LINE = `I've heard ${APPEALS.map((appeal) => `every ${appeal}`).join(", ")}. ${CLOSING}`;
 
 function main(): void {
-  // The gate counts characters, so hold the line to the brief's cap.
-  if (LINE.length < 1 || LINE.length > 240) {
-    throw new Error(`entry line must be 1-240 characters, got ${LINE.length}`);
+  // The gate counts characters, so hold the line to the brief's cap;
+  // it must also stay a single line, with no stray newline sneaking in.
+  if (LINE.length < 1 || LINE.length > 240 || LINE.includes("\n")) {
+    throw new Error(`entry must be one line of 1-240 characters, got ${LINE.length}`);
   }
   const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
   mkdirSync(outDir, { recursive: true });
